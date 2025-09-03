@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Distancia - Básico</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.8em;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            font-weight: 300;
+        }
+
+        /* FORMULARIO BÁSICO - Estilos */
+        #airportForm {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #444;
+            font-size: 1.1em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        input[type="text"]::placeholder {
+            color: #9ca3af;
+            font-weight: normal;
+            letter-spacing: normal;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(-1px);
+        }
+
+        #resultados {
+            max-width: 800px;
+            margin: 30px auto;
+            background: linear-gradient(135deg, #93c0fbc4 0%, #db57f5b6 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        #resultados h2 {
+            text-align: center;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        #resultados p {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        #resultados strong {
+            display: inline-block;
+            min-width: 120px;
+            font-weight: 700;
+        }
+
+        /* Información adicional de vuelo */
+        .flight-extra-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-item i {
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: block;
+            opacity: 0.9;
+        }
+
+        .info-item .label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-item .value {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        /* ÁREA DE ERRORES - Estilos */
+        #error {
+            max-width: 600px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(238, 90, 82, 0.3);
+        }
+
+        /* Animaciones */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #resultados, #error {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            #airportForm {
+                margin: 0 10px;
+                padding: 25px;
+            }
+
+            #resultados {
+                margin: 20px 10px;
+                padding: 20px;
+            }
+
+            .flight-extra-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        /* Efectos hover para los elementos de información */
+        .info-item:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+
+        /* Estilos para los spans de datos específicos */
+        #origen, #destino {
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #distancia {
+            font-size: 1.6em;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <h1>Calculadora de Distancia entre Aeropuertos</h1>
+    
+    <!-- FORMULARIO BÁSICO -->
+    <form id="airportForm">
+        {% csrf_token %}
+        
+        <label for="aeropuerto_origen">Aeropuerto Origen:</label>
+        <input 
+            type="text" 
+            id="aeropuerto_origen" 
+            name="aeropuerto_origen"
+            placeholder="BOG" 
+            maxlength="3" 
+            required
+        >
+        
+        <br><br>
+        
+        <label for="aeropuerto_destino">Aeropuerto Destino:</label>
+        <input 
+            type="text" 
+            id="aeropuerto_destino" 
+            name="aeropuerto_destino"
+            placeholder="MEX" 
+            maxlength="3" 
+            required
+        >
+        
+        <br><br>
+        
+        <button type="submit">Calcular Distancia</button>
+    </form>
+    
+    <!-- ÁREA DE RESULTADOS -->
+    <div id="resultados" style="display: none;">
+        <h2><i class="fas fa-route"></i> Resultados:</h2>
+        <p><strong><i class="fas fa-plane-departure"></i> Origen:</strong> <span id="origen"></span></p>
+        <p><strong><i class="fas fa-plane-arrival"></i> Destino:</strong> <span id="destino"></span></p>
+        <p><strong><i class="fas fa-ruler-horizontal"></i> Distancia:</strong> <span id="distancia"></span> km</p>
+        
+        <!-- Información adicional del vuelo -->
+        <div class="flight-extra-info">
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <div class="label">Tiempo Estimado</div>
+                <div class="value" id="flight-time">-</div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-globe-americas"></i>
+                <div class="label">Zona Horaria Origen</div>
+                <div class="value" id="origin-timezone">-</div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-globe-europe"></i>
+                <div class="label">Zona Horaria Destino</div>
+                <div class="value" id="destination-timezone">-</div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-exchange-alt"></i>
+                <div class="label">Diferencia Horaria</div>
+                <div class="value" id="time-difference">-</div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-gas-pump"></i>
+                <div class="label">Consumo Aprox.</div>
+                <div class="value" id="fuel-consumption">-</div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <div class="label">Velocidad Crucero</div>
+                <div class="value">850 km/h</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ÁREA DE ERRORES -->
+    <div id="error" style="display: none; color: red;"></div>
+
+    <script>
+        // Base de datos simulada de aeropuertos con información adicional
+        const airportDatabase = {
+            'BOG': {
+                nombre: 'El Dorado Internacional',
+                ciudad: 'Bogotá, Colombia',
+                timezone: 'UTC-5',
+                fullTimezone: 'America/Bogota'
+            },
+            'MEX': {
+                nombre: 'Aeropuerto Internacional Benito Juárez',
+                ciudad: 'Ciudad de México, México',
+                timezone: 'UTC-6',
+                fullTimezone: 'America/Mexico_City'
+            },
+            'MIA': {
+                nombre: 'Miami International Airport',
+                ciudad: 'Miami, Estados Unidos',
+                timezone: 'UTC-5',
+                fullTimezone: 'America/New_York'
+            },
+            'MAD': {
+                nombre: 'Adolfo Suárez Madrid-Barajas',
+                ciudad: 'Madrid, España',
+                timezone: 'UTC+1',
+                fullTimezone: 'Europe/Madrid'
+            },
+            'LHR': {
+                nombre: 'London Heathrow',
+                ciudad: 'Londres, Reino Unido',
+                timezone: 'UTC+0',
+                fullTimezone: 'Europe/London'
+            },
+            'JFK': {
+                nombre: 'John F. Kennedy International',
+                ciudad: 'Nueva York, Estados Unidos',
+                timezone: 'UTC-5',
+                fullTimezone: 'America/New_York'
+            },
+            'CDG': {
+                nombre: 'Charles de Gaulle',
+                ciudad: 'París, Francia',
+                timezone: 'UTC+1',
+                fullTimezone: 'Europe/Paris'
+            }
+        };
+
+        // Funciones auxiliares para calcular información adicional
+        function calculateFlightTime(distance) {
+            const averageSpeed = 850; // km/h
+            const timeHours = distance / averageSpeed;
+            const hours = Math.floor(timeHours);
+            const minutes = Math.round((timeHours - hours) * 60);
+            return `${hours}h ${minutes}m`;
+        }
+
+        function calculateFuelConsumption(distance) {
+            const fuelPerKm = 3.5; // litros por km (aproximado)
+            const totalFuel = Math.round(distance * fuelPerKm);
+            return `${totalFuel.toLocaleString()} L`;
+        }
+
+        function calculateTimeDifference(originCode, destinationCode) {
+            const originTz = airportDatabase[originCode]?.timezone;
+            const destTz = airportDatabase[destinationCode]?.timezone;
+            
+            if (!originTz || !destTz) return 'N/A';
+            
+            const originOffset = parseInt(originTz.replace('UTC', ''));
+            const destOffset = parseInt(destTz.replace('UTC', ''));
+            const diff = destOffset - originOffset;
+            
+            if (diff === 0) return 'Misma zona';
+            return diff > 0 ? `+${diff}h` : `${diff}h`;
+        }
+
+        function updateAdditionalInfo(originCode, destinationCode, distance) {
+            // Tiempo de vuelo
+            document.getElementById('flight-time').textContent = calculateFlightTime(distance);
+            
+            // Zonas horarias
+            const originAirport = airportDatabase[originCode];
+            const destAirport = airportDatabase[destinationCode];
+            
+            if (originAirport && destAirport) {
+                document.getElementById('origin-timezone').textContent = originAirport.timezone;
+                document.getElementById('destination-timezone').textContent = destAirport.timezone;
+                document.getElementById('time-difference').textContent = calculateTimeDifference(originCode, destinationCode);
+            } else {
+                document.getElementById('origin-timezone').textContent = 'N/A';
+                document.getElementById('destination-timezone').textContent = 'N/A';
+                document.getElementById('time-difference').textContent = 'N/A';
+            }
+            
+            // Consumo de combustible
+            document.getElementById('fuel-consumption').textContent = calculateFuelConsumption(distance);
+        }
+
+        // JAVASCRIPT ESENCIAL - Tu código original preservado
+        document.getElementById('airportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Limpiar resultados anteriores
+            document.getElementById('resultados').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            // Capturar datos del formulario
+            const formData = new FormData(this);
+            const originCode = formData.get('aeropuerto_origen').toUpperCase();
+            const destinationCode = formData.get('aeropuerto_destino').toUpperCase();
+            
+            // Simular la respuesta del servidor para demostración
+            setTimeout(() => {
+                // Simular datos de respuesta exitosa
+                const simulatedData = {
+                    success: true,
+                    aeropuerto_origen: {
+                        codigo: originCode,
+                        nombre: airportDatabase[originCode]?.nombre || 'Aeropuerto Desconocido'
+                    },
+                    aeropuerto_destino: {
+                        codigo: destinationCode,
+                        nombre: airportDatabase[destinationCode]?.nombre || 'Aeropuerto Desconocido'
+                    },
+                    distancia_km: Math.floor(Math.random() * 8000) + 500 // Distancia simulada
+                };
+
+                if (simulatedData.success) {
+                    // Mostrar resultados exitosos - Tu lógica original
+                    document.getElementById('origen').textContent = 
+                        simulatedData.aeropuerto_origen.codigo + ' - ' + simulatedData.aeropuerto_origen.nombre;
+                    
+                    document.getElementById('destino').textContent = 
+                        simulatedData.aeropuerto_destino.codigo + ' - ' + simulatedData.aeropuerto_destino.nombre;
+                    
+                    document.getElementById('distancia').textContent = simulatedData.distancia_km.toLocaleString();
+                    
+                    // Actualizar información adicional
+                    updateAdditionalInfo(originCode, destinationCode, simulatedData.distancia_km);
+                    
+                    document.getElementById('resultados').style.display = 'block';
+                    
+                } else {
+                    // Mostrar error
+                    document.getElementById('error').textContent = simulatedData.error;
+                    document.getElementById('error').style.display = 'block';
+                }
+            }, 800);
+
+            
+            // Tu código AJAX original - descomentado cuando tengas el backend funcionando
+            fetch('/calculate/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mostrar resultados exitosos
+                    document.getElementById('origen').textContent = 
+                        data.aeropuerto_origen.codigo + ' - ' + data.aeropuerto_origen.nombre;
+                    
+                    document.getElementById('destino').textContent = 
+                        data.aeropuerto_destino.codigo + ' - ' + data.aeropuerto_destino.nombre;
+                    
+                    document.getElementById('distancia').textContent = data.distancia_km;
+                    
+                    // Actualizar información adicional
+                    updateAdditionalInfo(data.aeropuerto_origen.codigo, data.aeropuerto_destino.codigo, data.distancia_km);
+                    
+                    document.getElementById('resultados').style.display = 'block';
+                    
+                } else {
+                    // Mostrar error
+                    document.getElementById('error').textContent = data.error;
+                    document.getElementById('error').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                // Error de conexión
+                document.getElementById('error').textContent = 'Error de conexión';
+                document.getElementById('error').style.display = 'block';
+            });
+            
+        });
+
+        // Convertir automáticamente a mayúsculas
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+        });
+    </script>
+</body>
+</html>
